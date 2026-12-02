@@ -85,7 +85,7 @@ const pollingTask = keepBotRunning(activeBot, runtimeController.signal, logger);
 void pollingTask.catch((error) => {
   logger.fatal(
     { error: safeTelegramError(error) },
-    'Telegram polling остановлен из-за постоянной ошибки',
+    'Telegram polling stopped due to a permanent error',
   );
   process.exit(1);
 });
@@ -94,7 +94,7 @@ let shuttingDown = false;
 async function shutdown(signal: string): Promise<void> {
   if (shuttingDown) return;
   shuttingDown = true;
-  logger.info({ signal }, 'Завершение приложения');
+  logger.info({ signal }, 'Shutting down');
   runtimeController.abort();
   const stopOperations: Array<Promise<void>> = [Promise.resolve(hourlyTask.stop())];
   if (activeBot.isRunning()) stopOperations.push(activeBot.stop());
@@ -103,7 +103,7 @@ async function shutdown(signal: string): Promise<void> {
     if (result.status === 'rejected')
       logger.warn(
         { error: safeTelegramError(result.reason) },
-        'Ошибка при остановке фоновой задачи',
+        'Error while stopping a background task',
       );
   }
   await Promise.allSettled([pollingTask, commandSetupTask]);

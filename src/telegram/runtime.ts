@@ -37,15 +37,15 @@ export async function keepBotRunning(
     try {
       await bot.start({
         onStart: (information) =>
-          logger.info({ username: information.username }, 'Telegram-бот запущен'),
+          logger.info({ username: information.username }, 'Telegram bot started'),
       });
-      if (!signal.aborted) logger.warn('Telegram polling неожиданно остановился');
+      if (!signal.aborted) logger.warn('Telegram polling stopped unexpectedly');
     } catch (error) {
       if (signal.aborted) return;
       if (!isRetryable(error)) throw error;
       logger.warn(
         { error: safeTelegramError(error), retryDelayMs },
-        'Не удалось запустить Telegram polling; следующая попытка будет выполнена автоматически',
+        'Failed to start Telegram polling; will retry automatically',
       );
     }
     await wait(retryDelayMs, signal);
@@ -67,13 +67,13 @@ export async function retryTelegramSetup(
       if (!isRetryable(error)) {
         logger.error(
           { error: safeTelegramError(error) },
-          'Команды Telegram не обновлены из-за постоянной ошибки',
+          'Telegram commands not updated due to a permanent error',
         );
         return;
       }
       logger.warn(
         { error: safeTelegramError(error), retryDelayMs },
-        'Не удалось обновить команды Telegram; следующая попытка будет выполнена автоматически',
+        'Failed to update Telegram commands; will retry automatically',
       );
       await wait(retryDelayMs, signal);
     }

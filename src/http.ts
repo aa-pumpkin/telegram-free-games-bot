@@ -23,7 +23,7 @@ export function createHttpClient(options: HttpOptions) {
           headers: { 'user-agent': 'telegram-free-games-bot/1.0 (+https://github.com/)' },
         });
         if (!response.ok) {
-          const error = new Error(`HTTP ${response.status} для ${new URL(url).hostname}`);
+          const error = new Error(`HTTP ${response.status} from ${new URL(url).hostname}`);
           if (!retryStatuses.has(response.status)) throw error;
           lastError = error;
         } else {
@@ -41,12 +41,12 @@ export function createHttpClient(options: HttpOptions) {
       if (attempt < options.retries) {
         options.logger.warn(
           { host: new URL(url).hostname, attempt: attempt + 1 },
-          'Временная HTTP-ошибка, повтор запроса',
+          'Transient HTTP error, retrying request',
         );
         await wait(options.retryDelayMs * (attempt + 1));
       }
     }
-    throw lastError instanceof Error ? lastError : new Error('Неизвестная HTTP-ошибка');
+    throw lastError instanceof Error ? lastError : new Error('Unknown HTTP error');
   };
 }
 

@@ -10,6 +10,6 @@ export function startHealthServer(port: number, logger: Logger): Server {
       response.writeHead(404).end();
     }
   });
-  server.listen(port, '0.0.0.0', () => logger.info({ port }, 'Healthcheck-сервер запущен'));
+  server.listen(port, '0.0.0.0', () => logger.info({ port }, 'Healthcheck server started'));
   return server;
 }

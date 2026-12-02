@@ -6,7 +6,7 @@ const config = loadConfig();
 const database = createDatabase(config.DATABASE_URL);
 try {
   await migrateToLatest(database);
-  console.log('Миграции успешно применены.');
+  console.log('Migrations applied successfully.');
 } finally {
   await database.destroy();
 }

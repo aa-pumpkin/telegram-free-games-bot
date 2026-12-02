@@ -142,7 +142,7 @@ export function registerBotHandlers(
   bot.catch((error) =>
     logger.error(
       { error: error.error instanceof Error ? error.error.message : String(error.error) },
-      'Ошибка обработчика Telegram',
+      'Telegram handler error',
     ),
   );
 }

@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 const schema = z
   .object({
-    TELEGRAM_BOT_TOKEN: z.string().min(20, 'TELEGRAM_BOT_TOKEN отсутствует или слишком короткий'),
+    TELEGRAM_BOT_TOKEN: z.string().min(20, 'TELEGRAM_BOT_TOKEN is missing or too short'),
     TIMEZONE: z
       .string()
       .default('Europe/Berlin')
@@ -14,7 +14,7 @@ const schema = z
         } catch {
           return false;
         }
-      }, 'TIMEZONE должен быть корректным IANA-часовым поясом'),
+      }, 'TIMEZONE must be a valid IANA time zone'),
     DATABASE_URL: z
       .string()
       .default('sqlite://./data/bot.db')
@@ -23,7 +23,7 @@ const schema = z
           value.startsWith('sqlite://') ||
           value.startsWith('postgres://') ||
           value.startsWith('postgresql://'),
-        'DATABASE_URL должен начинаться с sqlite://, postgres:// или postgresql://',
+        'DATABASE_URL must start with sqlite://, postgres:// or postgresql://',
       ),
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     LOG_LEVEL: z
@@ -47,7 +47,7 @@ const schema = z
       .default('en-US'),
   })
   .refine((config) => config.DELIVERY_START_HOUR <= config.DELIVERY_END_HOUR, {
-    message: 'DELIVERY_START_HOUR должен быть меньше или равен DELIVERY_END_HOUR',
+    message: 'DELIVERY_START_HOUR must be less than or equal to DELIVERY_END_HOUR',
     path: ['DELIVERY_END_HOUR'],
   });
 
@@ -59,7 +59,7 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env): Config
     const details = result.error.issues
       .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
       .join('; ');
-    throw new Error(`Ошибка конфигурации: ${details}`);
+    throw new Error(`Invalid configuration: ${details}`);
   }
   return result.data;
 }

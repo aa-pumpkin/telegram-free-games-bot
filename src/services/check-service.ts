@@ -35,7 +35,7 @@ export class CheckService {
 
   async run(deliverNotifications: boolean): Promise<void> {
     if (this.running) {
-      this.logger.warn('Проверка уже выполняется, новый запуск пропущен');
+      this.logger.warn('Check already in progress, skipping new run');
       return;
     }
     this.running = true;
@@ -55,7 +55,7 @@ export class CheckService {
               error:
                 outcome.reason instanceof Error ? outcome.reason.message : String(outcome.reason),
             },
-            'Источник недоступен',
+            'Source unavailable',
           );
           continue;
         }
@@ -72,14 +72,14 @@ export class CheckService {
           if (!synced.bootstrapped)
             this.logger.info(
               { store: source.store, count: valid.length },
-              'Первичная база источника сохранена без рассылки',
+              'Initial source snapshot saved without notifications',
             );
           newCount += synced.fresh.length;
         } catch (error) {
           failedCount += 1;
           this.logger.error(
             { store: source.store, error: error instanceof Error ? error.message : String(error) },
-            'Не удалось сохранить данные источника',
+            'Failed to save source data',
           );
         }
       }
@@ -87,12 +87,12 @@ export class CheckService {
         await this.deliver(await this.repository.notificationEligibleGiveaways());
       this.logger.info(
         { durationMs: Date.now() - started, newCount, failedCount, deliverNotifications },
-        'Проверка магазинов завершена',
+        'Store check finished',
       );
     } catch (error) {
       this.logger.error(
         { error: error instanceof Error ? error.message : String(error) },
-        'Проверка завершилась ошибкой базы данных',
+        'Check failed with a database error',
       );
     } finally {
       this.running = false;
@@ -128,7 +128,7 @@ export class CheckService {
         });
       } else {
         failedStores.push(source.store);
-        this.logger.warn({ store: source.store }, 'Не удалось обновить источник по команде /games');
+        this.logger.warn({ store: source.store }, 'Failed to refresh source for /games command');
       }
     }
     return {
@@ -165,11 +165,11 @@ export class CheckService {
           await this.repository.recordDelivery(giveaway.id, chatId, result.success, result.error);
           if (result.blocked) {
             await this.repository.setSubscription(chatId, false);
-            this.logger.info({ chatId }, 'Подписка отключена: бот заблокирован или чат недоступен');
+            this.logger.info({ chatId }, 'Subscription disabled: bot blocked or chat unavailable');
           } else if (!result.success) {
             this.logger.warn(
               { chatId, giveawayId: giveaway.id, error: result.error },
-              'Ошибка доставки',
+              'Delivery error',
             );
           }
         } catch (error) {
@@ -179,7 +179,7 @@ export class CheckService {
               giveawayId: giveaway.id,
               error: error instanceof Error ? error.message : String(error),
             },
-            'Ошибка обработки доставки; остальные получатели будут обработаны',
+            'Delivery processing failed; continuing with remaining recipients',
           );
         }
         await delay(this.sendDelayMs);

@@ -48,7 +48,7 @@ export class TelegramSender implements GiveawaySender {
         if (blockedByUser(error)) return { success: false, blocked: true, error: errorText(error) };
         this.logger.warn(
           { chatId, store: giveaway.store, error: errorText(error) },
-          'Не удалось отправить изображение, пробуется следующее',
+          'Failed to send image, trying the next one',
         );
       }
     }
@@ -93,7 +93,7 @@ export class TelegramSender implements GiveawaySender {
         if (blockedByUser(error)) return { success: false, blocked: true, error: errorText(error) };
         this.logger.warn(
           { chatId, store: giveaway.store, imageCount: count, error: errorText(error) },
-          'Не удалось отправить альбом, количество изображений уменьшается',
+          'Failed to send album, reducing the number of images',
         );
       }
     }
